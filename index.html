@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAISAL BLACK ELITE</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d6b36a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#282116,#090909 48%,#050505);color:#f5f1e8;font-family:Tajawal,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(760px,92%);margin:30px auto}
+.brand{text-align:center;margin:35px 0}
+.brand small{letter-spacing:5px;color:var(--gold);font-weight:800}
+.brand h1{font-size:clamp(30px,7vw,48px);margin:12px 0}
+.brand p{color:#aaa}
+.card{background:linear-gradient(145deg,#171717,#0d0d0d);border:1px solid #40331f;border-radius:22px;padding:25px;margin:18px 0;box-shadow:0 15px 45px #0008}
+h2{color:var(--gold);margin-top:0}
+label{display:block;margin:15px 0 7px;color:#c9c2b4}
+input,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #403723;background:#090909;color:white;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px;padding:14px 20px;background:linear-gradient(110deg,#a77b32,#f1d58d);color:#17120a}
+.primary{width:100%;margin-top:20px}
+.hidden{display:none!important}
+.notice{font-size:13px;color:#aaa;line-height:1.8;margin-top:15px}
+.error{color:#ff6868;margin-top:12px}
+.question{font-size:21px;font-weight:800;line-height:1.7}
+.options{display:grid;gap:10px;margin-top:20px}
+.option{width:100%;text-align:right;background:#1b1b1b;color:#eee;border:1px solid #393939;transition:.2s}
+.option:hover:not(:disabled){border-color:var(--gold);background:#29251c}
+.option.correct{background:#123d29;border-color:#32bd76;color:#a6ffca}
+.option.wrong{background:#451a1a;border-color:#e45a5a;color:#ffc0c0}
+.topline{display:flex;justify-content:space-between;color:#aaa;font-size:13px}
+.progress{height:6px;background:#282828;border-radius:9px;margin:15px 0 25px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--gold);width:0;transition:.3s}
+.feedback{margin-top:15px;line-height:1.7;font-weight:700}
+.good{color:#55d991}.bad{color:#ff7272}
+.score{font-size:54px;font-weight:900;color:var(--gold);text-align:center;margin:15px}
+.certificate{border:2px solid var(--gold);padding:25px;text-align:center;background:#111;border-radius:8px}
+.certificate h2{font-size:30px}
+.seal{font-size:42px;color:var(--gold)}
+.quote{margin:22px 0;padding:20px;border:1px solid #554326;border-radius:15px;background:#1b1710;color:#f0d99f;font-size:19px;line-height:1.9;font-weight:800;text-align:center}
+.secret{border:1px dashed #9a7840;background:#15120d;padding:18px;border-radius:15px;margin-top:25px}
+.secret h3{color:var(--gold);margin:0 0 8px}
+.secret p{color:#aaa;font-size:13px;line-height:1.8}
+@media print{body{background:white;color:#111}.wrap>*:not(#result){display:none!important}#result{display:block!important}.card{box-shadow:none;background:white;color:#111;border:0}.certificate{background:white;color:#111}.certificate p{color:#333}.quote,.secret{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand">
+<small>THE PERSONAL CHALLENGE</small>
+<h1>FAISAL <span style="color:var(--gold)">ELITE</span></h1>
+<p>BLACK EDITION · هل تعرف فيصل حقاً؟</p>
+</header>
+
+<section id="start" class="card">
+<h2>دخول التحدي</h2>
+<p style="color:#aaa">أدخل اسمك مرتين للتأكيد قبل بدء الاختبار.</p>
+<label>اسم اللاعب</label>
+<input id="name1" maxlength="35" placeholder="اكتب اسمك">
+<label>تأكيد الاسم</label>
+<input id="name2" maxlength="35" placeholder="أعد كتابة اسمك">
+<div id="startError" class="error"></div>
+<label style="display:flex;gap:10px;align-items:flex-start;line-height:1.7">
+<input id="consent" type="checkbox" style="width:19px;margin-top:5px">
+<span>أوافق على مشاركة اسمي وإجاباتي ونتيجتي وتقييمي ورسالتي مع مسؤول الاختبار.</span>
+</label>
+<button class="primary" onclick="startQuiz()">ابدأ التحدي</button>
+<p class="notice">13 سؤالاً، وبعدها ستقيّم فيصل وتكتب رأيك ورسالتك السرية.</p>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="topline"><span id="counter"></span><span id="percent"></span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div id="feedback" class="feedback"></div>
+<button id="next" class="primary hidden" onclick="nextQuestion()">السؤال التالي</button>
+</section>
+
+<section id="review" class="card hidden">
+<h2>التقييم النهائي</h2>
+<label>كم تقيّم فيصل من 10؟ <b id="ratingValue" style="color:var(--gold)">5</b>/10</label>
+<input type="range" min="1" max="10" value="5" id="rating" oninput="ratingValue.textContent=this.value">
+<label>اذكر ميزة تعجبك في فيصل</label>
+<textarea id="positive" rows="3" placeholder="اكتب الميزة..." maxlength="500"></textarea>
+<label>اذكر سلبية أو شيئاً يحتاج إلى تطوير</label>
+<textarea id="negative" rows="3" placeholder="اكتب رأيك بصراحة..." maxlength="500"></textarea>
+
+<div class="secret">
+<h3>🔒 رسالة سرية</h3>
+<p>اكتب ما تريد قوله أو أي شيء خطر في بالك أثناء الاختبار (سيُرسل ضمن التقرير إلى مسؤول الاختبار).</p>
+<textarea id="secretMessage" rows="4" maxlength="1000" placeholder="هذه المساحة لك وحدك..."></textarea>
+</div>
+
+<div id="reviewError" class="error"></div>
+<button class="primary" onclick="finishQuiz()">إنهاء التحدي وعرض النتيجة</button>
+</section>
+
+<section id="result" class="card hidden">
+<div class="certificate" id="certificate">
+<div class="seal">✦</div>
+<small style="letter-spacing:4px;color:var(--gold)">FAISAL BLACK ELITE</small>
+<h2>شهادة نتيجة التحدي</h2>
+<p>تشهد هذه الشهادة بأن</p>
+<h2 id="winner" style="color:#fff"></h2>
+<p>أكمل اختبار معرفة فيصل وحصل على</p>
+<div class="score" id="finalScore"></div>
+<h2 id="grade"></h2>
+<p id="dateText"></p>
+<p style="color:var(--gold)">✦ THE ELITE CHALLENGE ✦</p>
+</div>
+<div class="quote" id="quote"></div>
+<div style="text-align:center;margin-top:20px">
+<p id="summary" style="line-height:2"></p>
+<button onclick="window.print()">طباعة / حفظ PDF</button>
+</div>
+</section>
+</div>
+
+<script>
+const TELEGRAM_TOKEN = "9274702074:AAEZv-DqNDN1kF9AA22gmjQbF3z2IG8MVIg";
+const TELEGRAM_CHAT_ID = "675647471";
+
+const questions=[
+["ما اللون المفضل لفيصل؟",["الأبيض","الأسود","الأزرق","الأحمر","الأخضر"],0],
+["ما نوع السيارات الذي يفضله؟",["رياضية حديثة","كلاسيكية","دفع رباعي","اقتصادية","كهربائية"],1],
+["ما أكله المفضل؟",["كبسة","برجر","معصوب","بيتزا","مندي"],2],
+["ما مشروبه المفضل؟",["قهوة","شاي","عصائر طبيعية","مشروبات غازية","ماء"],3],
+["ما الوقت الذي يفضله؟",["الصباح","الظهر","العصر","المغرب","آخر الليل"],4],
+["ما الأماكن التي يفضلها؟",["المولات","الأماكن الهادئة","الأماكن المزدحمة","الملاعب","الأسواق"],1],
+["ما الرياضة التي يفضلها؟",["كرة القدم","كرة السلة","التنس","السباحة","الطائرة"],1],
+["ما المنصة التي يتابعها؟",["يوتيوب","إنستغرام","سناب شات","تيك توك","إكس"],3],
+["ما نوع المحتوى الذي يحبه؟",["وثائقي","كوميديا","رعب","أخبار","دراما"],1],
+["ما الطقس المفضل لديه؟",["حار","معتدل","بارد","ممطر","رطب"],2],
+["ما نوع الملابس المفضل؟",["رسمي","رياضي","مريح وبسيط","كلاسيكي","فاخر"],2],
+["ما نوع الرحلات المفضل؟",["بحرية","برية","مدن","تخييم جبلي","تاريخية"],1],
+["ما نوع الأفلام المفضل؟",["رومانسي","أكشن","كوميدي","خيال علمي","رعب"],1]
+];
+const TOTAL_QUESTIONS = questions.length;
+let player="",index=0,score=0,answers=[],startedAt=null;
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+
+async function sendTelegramReport(text){
+ try{
+  const url = "https://api.telegram.org/bot"+TELEGRAM_TOKEN+"/sendMessage";
+  const res = await fetch(url,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:text.slice(0,4096)})
+  });
+  const data = await res.json();
+  if(!data.ok){
+   return {ok:false,error:(data.description||"خطأ غير معروف")+" (كود "+(data.error_code||"?")+")"};
+  }
+  return {ok:true};
+ }catch(e){
+  return {ok:false,error:"مشكلة شبكة: "+e.message};
+ }
+}
+
+function startQuiz(){
+ const a=$("name1").value.trim(),b=$("name2").value.trim();
+ if(!a||!b){$("startError").textContent="اكتب الاسم في الخانتين.";return}
+ if(a!==b){$("startError").textContent="الاسمان غير متطابقين. أعد المحاولة.";return}
+ if(!$("consent").checked){$("startError").textContent="يجب الموافقة أولاً.";return}
+ $("startError").textContent="";
+ player=a;index=0;score=0;answers=[];startedAt=new Date();
+ hide("start");show("quiz");renderQuestion();
+}
+function renderQuestion(){
+ const q=questions[index];
+ $("counter").textContent=`السؤال ${index+1} من ${TOTAL_QUESTIONS}`;
+ $("percent").textContent=Math.round((index+1)/TOTAL_QUESTIONS*100)+"%";
+ $("bar").style.width=((index+1)/TOTAL_QUESTIONS*100)+"%";
+ $("question").textContent=q[0];$("feedback").textContent="";hide("next");
+ $("options").innerHTML="";
+ q[1].forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="option";btn.textContent=option;
+  btn.onclick=()=>choose(i);$("options").appendChild(btn);
+ });
+}
+function choose(choice){
+ const q=questions[index],correct=q[2],buttons=[...$("options").children];
+ buttons.forEach(b=>b.disabled=true);
+ buttons[correct].classList.add("correct");
+ if(choice===correct){score++;$("feedback").innerHTML='<span class="good">إجابة صحيحة! أحسنت.</span>'}
+ else{
+  $("feedback").innerHTML='<span class="bad">إجابة غير صحيحة.</span> الإجابة الصحيحة: <span class="good">'+q[1][correct]+'</span>';
+  buttons[choice].classList.add("wrong");
+ }
+ answers.push({num:index+1,question:q[0],selected:q[1][choice],correct:q[1][correct],isCorrect:choice===correct});
+ $("next").textContent=index===TOTAL_QUESTIONS-1?"انتقل للتقييم":"السؤال التالي";
+ show("next");
+}
+function nextQuestion(){
+ index++;
+ if(index<TOTAL_QUESTIONS)renderQuestion();
+ else{hide("quiz");show("review")}
+}
+function getGrade(s){
+ const ratio = s / TOTAL_QUESTIONS;
+ if(ratio<0.55)return "لم يحقق الاجتياز";
+ if(ratio<0.75)return "ناجح – متقدم";
+ if(ratio<0.9)return "ناجح بجدارة";
+ if(s<TOTAL_QUESTIONS)return "ممتاز";
+ return "أسطورة التحدي";
+}
+function getQuote(name,s){
+ if(s===TOTAL_QUESTIONS)return `يا ${name}، لحظة لحظة! فل مارك؟ أحسك حافظ الإجابات أو تعرف فيصل أكثر من نفسه!`;
+ if(s>=11)return `يا ${name}، واضح أنك تعرف فيصل زين! باقي شوي وتصير مستشار حياته الشخصية.`;
+ if(s>=9)return `يا ${name}، ما شاء الله عليك! تعرف تفاصيل كثيرة، لكن لا تتحمس وتقول أقرب الناس له.`;
+ if(s>=7)return `يا ${name}، عندك فكرة عن فيصل، لكن واضح باقي لكم جلسة طويلة ومراجعة شاملة!`;
+ if(s>=4)return `يا ${name}، وش السالفة؟ شكلك تعرف اسم فيصل بس! لازم تفهم أنت وفيصل جلسة طويلة.`;
+ return `يا ${name}، غريبة عليك هالنتيجة! حتى فيصل يمكن يستغرب إنك تعرفه كذا! يبدو أن بينكم جلسة تعارف من جديد.`;
+}
+function formatDuration(sec){
+ const m = Math.floor(sec/60), s = sec%60;
+ return m + " دقيقة و " + s + " ثانية";
+}
+async function finishQuiz(){
+ const positive=$("positive").value.trim(),negative=$("negative").value.trim();
+ if(!positive||!negative){$("reviewError").textContent="اكتب الميزة والسلبية قبل الإنهاء.";return}
+ $("reviewError").textContent="";
+ const endedAt=new Date(),duration=Math.round((endedAt-startedAt)/1000);
+ const secretMessage=$("secretMessage").value.trim();
+ const wrongCount = TOTAL_QUESTIONS - score;
+
+ $("winner").textContent=player;
+ $("finalScore").textContent=score+"/"+TOTAL_QUESTIONS;
+ $("grade").textContent=getGrade(score);
+ $("dateText").textContent=endedAt.toLocaleString("ar-SA");
+ $("quote").textContent=getQuote(player,score);
+ $("summary").textContent=`الصحيح: ${score} | الخطأ: ${wrongCount} | تقييم فيصل: ${$("rating").value}/10`;
+ if(score<7)hide("certificate");
+ hide("review");show("result");
+
+ let msg =
+`📋 تقرير اختبار FAISAL ELITE
+
+👤 الاسم: ${player}
+📥 وقت الدخول: ${startedAt.toLocaleString("ar-SA")}
+📤 وقت الانتهاء: ${endedAt.toLocaleString("ar-SA")}
+⏱ مدة الاختبار: ${formatDuration(duration)}
+🎯 النتيجة: ${score} / ${TOTAL_QUESTIONS}
+✅ صح: ${score} | ❌ خطأ: ${wrongCount}
+🏆 التقدير: ${getGrade(score)}
+
+📝 تفاصيل الإجابات:\n`;
+
+ answers.forEach(a=>{
+  if(a.isCorrect){
+   msg += `${a.num}. ${a.question} -> ${a.selected} ✅\n`;
+  }else{
+   msg += `${a.num}. ${a.question} -> ${a.selected} ❌ (الصحيح: ${a.correct})\n`;
+  }
+ });
+
+ msg +=
+`\n⭐ تقييم فيصل: ${$("rating").value}/10
+👍 الميزة: ${positive}
+👎 السلبيات: ${negative}
+🔒 الرسالة السرية: ${secretMessage || "لا توجد"}`;
+
+ const result = await sendTelegramReport(msg);
+ if(result.ok){
+  $("summary").textContent += " | ✅ تم إرسال التقرير الكامل إلى تليجرام";
+ }else{
+  $("summary").textContent += " | ❌ لم يتم الإرسال: " + result.error;
+ }
+}
+</script>
+</body>
+</html>
